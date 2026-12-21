@@ -13,6 +13,9 @@
 // match: !@type`url`{attrs}  — type can be any word, we classify later
 const MEDIA_RE = /^!@(\w+)`([^`]+)`(?:\{([^}]*)\})?/;
 
+// match: !@type[title](url){attrs}  — bracket syntax (compatible with project)
+const MEDIA_BRACKET_RE = /^!@(\w+)\[([^\]]*)\]\(([^)]+)\)(?:\{([^}]*)\})?/;
+
 // supported media types
 const SUPPORTED_TYPES = new Set(["image", "video", "audio"]);
 
@@ -39,13 +42,21 @@ function media_plugin(md) {
     if (start + 1 >= max) return false;
     if (src.charCodeAt(start + 1) !== 0x40 /* @ */) return false;
 
-    const match = MEDIA_RE.exec(src.slice(start, max));
+    // try bracket syntax first: !@type[title](url){attrs}
+    let match = MEDIA_BRACKET_RE.exec(src.slice(start, max));
+    let title = '';
+    if (match) {
+      title = match[2];  // [title]
+    } else {
+      // fall back to backtick syntax: !@type`url`{attrs}
+      match = MEDIA_RE.exec(src.slice(start, max));
+    }
     if (!match) return false;
 
     if (!silent) {
       const mediaType = match[1];   // "image" | "video" | "audio" | other
-      const url = match[2];
-      const attrs = parseAttrs(match[3]);
+      const url = match[3] ?? match[2];  // bracket: match[3], backtick: match[2]
+      const attrs = parseAttrs(match[4] ?? match[3]);
 
       // decode URL-encoded values (poster URLs are often percent-encoded)
       for (const key in attrs) {
@@ -64,7 +75,7 @@ function media_plugin(md) {
       const token = state.push(tokenType, "", 0);
       token.markup = "!@" + mediaType;
       token.content = url;
-      token.meta = { url: url, attrs: attrs, mediaType: mediaType };
+      token.meta = { url: url, attrs: attrs, mediaType: mediaType, title: title };
     }
 
     state.pos = start + match[0].length;

@@ -321,6 +321,7 @@ class MosoMediaPlugin extends NodePlugin {
         return undefined;
       }
       const node = new Image();
+      node.alt = meta.title;
       const attrs = meta.attrs as Record<string, string>;
       if (meta.mediaType === 'video') {
         //  video: src = poster, videoUrl stored in attributes
@@ -705,4 +706,5 @@ interface IMosoMediaMeta {
   url: string,
   attrs: Object,
   mediaType: string,
+  title: string,
 }
