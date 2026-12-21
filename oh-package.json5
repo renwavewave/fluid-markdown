@@ -1,0 +1,14 @@
+{
+  "name": "fluid-markdown",
+  "version": "1.1.0",
+  "description": "Forked FluidMarkdown with custom media syntax (!@image/!@video/!@audio) and external math renderer injection.",
+  "keywords": [ "markdown", "chat", "native", "stream-output", "ai", "harmonyos", "moso-media" ],
+  "homepage": "https://github.com/antgroup/FluidMarkdown",
+  "compatibleSdkVersion": "15",
+  "main": "Index.ets",
+  "author": "renjibo",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "liblatexentry.so": "file:./src/main/cpp/types/liblatexentry"
+  }
+}
